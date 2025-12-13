@@ -217,11 +217,139 @@ curl -X POST http://127.0.0.1:8000/api/books/loans/return_book/ \
 
 ## Testing
 
-You can test the APIs using:
-- Swagger UI at `/swagger/`
-- ReDoc at `/redoc/`
-- curl commands
-- Postman or any API client
+The project includes comprehensive unit tests and integration tests covering models, serializers, views, and complete API workflows.
+
+### Test Coverage
+
+The test suite includes **67 tests** across 3 test files:
+
+- **`users/tests.py`** (35 tests): User models, serializers, and views
+- **`books/tests.py`** (24 tests): Book models, serializers, and views
+- **`integration_tests.py`** (8 tests): End-to-end workflow tests
+
+### Running Tests
+
+#### Run All Tests
+```bash
+# Using Docker (Recommended)
+docker-compose exec web python manage.py test
+
+# Or locally (if virtual environment is set up)
+python manage.py test
+```
+
+#### Run Specific Test Files
+```bash
+# User tests
+docker-compose exec web python manage.py test users.tests
+
+# Book tests
+docker-compose exec web python manage.py test books.tests
+
+# Integration tests
+docker-compose exec web python manage.py test integration_tests
+```
+
+#### Run Specific Test Classes
+```bash
+# User model tests
+docker-compose exec web python manage.py test users.tests.UserModelTest
+
+# Book view tests
+docker-compose exec web python manage.py test books.tests.BookViewTest
+```
+
+#### Run Specific Test Methods
+```bash
+# Single test method
+docker-compose exec web python manage.py test users.tests.UserModelTest.test_user_creation
+```
+
+#### Test Verbosity Options
+```bash
+# Verbose output (shows test names as they run)
+docker-compose exec web python manage.py test --verbosity=2
+
+# Quiet output (only shows failures)
+docker-compose exec web python manage.py test --verbosity=0
+```
+
+### Test Categories
+
+#### Unit Tests
+
+**Model Tests:**
+- User model (creation, validation, relationships, methods)
+- Role model (creation, relationships, constraints)
+- Permission model (creation, uniqueness)
+- Book model (creation, availability logic, constraints)
+- Loan model (creation, return logic, relationships)
+
+**Serializer Tests:**
+- User serializers (signup, login, profile update)
+- Book serializers (CRUD operations)
+- Loan serializers (borrow, return validation)
+
+**View Tests:**
+- Authentication endpoints (signup, login, logout)
+- User management (profile, admin operations)
+- Book management (CRUD, search, filters)
+- Loan management (borrow, return, list)
+
+#### Integration Tests
+
+- Complete user registration and login workflows
+- Book search and borrowing workflows
+- Admin book management workflows
+- End-to-end library management scenarios
+- Multiple users borrowing same book
+- Book availability updates
+
+### Test Examples
+
+#### Example: Testing User Signup
+```python
+def test_signup_view(self):
+    url = '/api/users/signup/'
+    data = {
+        'email': 'newuser@example.com',
+        'first_name': 'New',
+        'last_name': 'User',
+        'password': 'newpass123',
+        'password2': 'newpass123'
+    }
+    response = self.client.post(url, data, format='json')
+    self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+    self.assertIn('access', response.data)
+```
+
+#### Example: Testing Book Borrow
+```python
+def test_borrow_book_view(self):
+    url = '/api/books/loans/borrow/'
+    self.client.force_authenticate(user=self.normal_user)
+    data = {'book_id': self.book1.id}
+    response = self.client.post(url, data, format='json')
+    self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+    self.assertEqual(response.data['status'], 'borrowed')
+```
+
+### Test Statistics
+
+- **Total Tests**: 67
+- **Test Files**: 3
+- **Coverage**: Models, Serializers, Views, Integration workflows
+- **All tests passing**: ✅
+
+### Manual API Testing
+
+You can also test the APIs manually using:
+- **Swagger UI** at `/swagger/` - Interactive API documentation
+- **ReDoc** at `/redoc/` - Alternative API documentation
+- **curl commands** - Command-line testing
+- **Postman** or any API client - GUI-based testing
+
+For detailed testing documentation, see [TESTING.md](TESTING.md).
 
 ## Notes
 
